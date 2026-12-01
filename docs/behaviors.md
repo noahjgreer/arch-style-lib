@@ -113,9 +113,12 @@ bar.setChecked("theme.dark", true);
 
 `js/select.js` — turns a native `<select>` into a [`.arch-select`](./components.md#select--arch-select)
 trigger plus a dropped listbox. The `<select>` is hidden but **stays the
-source of truth**: `select.value`, `selectedIndex`, option `dataset`s and
-`change` listeners keep working, so code that already reads the select needs
-no changes. Choosing a row sets the option and dispatches `input` + `change`.
+source of truth**: `select.value`, `selectedIndex`, `hidden`, `disabled`,
+`title`, `focus()`, option `dataset`s and `change` listeners keep working, so
+code that already drives the select needs no changes. Choosing a row sets the
+option and dispatches `input` + `change`. A `<label>` around or `for` the
+select is pointed at the trigger, so its caption names the control and a
+click on it opens the list.
 
 | Function | Description |
 |---|---|
@@ -128,14 +131,21 @@ no changes. Choosing a row sets the option and dispatches `input` + `change`.
 | `renderIcons` | Pass `renderIcons` from `icons.js` to fill in the chevron/check glyphs (skip if you already run `watchIcons`). |
 | `positionOptions` | Passed to `positionPopover()` on each open — an object, or a function returning one (e.g. `() => ({ reserveBottom: tabBarHeight })`). |
 
-Options rebuilt later (`innerHTML`, `appendChild`, `disabled`) are picked up by
-a MutationObserver. Setting `select.value` from code changes nothing an
-observer can see, so call `sync()` afterwards (or dispatch `change`).
+Options rebuilt later (`innerHTML`, `appendChild`, `disabled`) and attribute
+changes are picked up by a MutationObserver, and `select.value = …` or
+`selectedIndex = …` re-sync through instance accessors. Only
+`option.selected = true` on an existing option goes unseen, so call `sync()`
+after that (or dispatch `change`).
 
 Keyboard: Arrow keys/Enter/Space open it; while open, Up/Down/Home/End move,
-Enter/Space choose, Escape/Tab close. It also closes on outside pointerdown,
-page scroll and resize, since the fixed panel would otherwise detach from its
-trigger.
+Enter/Space choose, Escape/Tab close. Typing a label's first letters jumps to
+it (picking it while closed, as a native select does), and one letter pressed
+again steps through the labels starting with it. Keys the control acts on
+stop propagating, so an Escape that closes the list doesn't also close a
+dialog behind it. It also closes on outside pointerdown, page scroll and
+resize, since the fixed panel would otherwise detach from its trigger.
+Focus stays on the trigger throughout (a `role="combobox"` pointing at the
+active row with `aria-activedescendant`).
 
 ```js
 import { makeSelect } from "/js/select.js";
@@ -144,6 +154,28 @@ import { renderIcons } from "/js/icons.js";
 const select = document.querySelector("#list-select");
 makeSelect(select, { renderIcons });
 select.addEventListener("change", () => console.log(select.value));
+```
+
+## Range
+
+`js/range.js` — keeps an [`.arch-range`](./components.md#range--arch-range)
+slider's fill current in Chromium and WebKit, which can't paint it from the
+value themselves.
+
+| Function | Description |
+|---|---|
+| `makeRange(input)` | Adds `.arch-range` and returns `{ sync, destroy }`. |
+
+It re-syncs on `input`, on `min`/`max`/`step`/`value` attribute changes and on
+`input.value = …`. Only `valueAsNumber`, `stepUp()` and `stepDown()` go
+unseen; call `sync()` after those.
+
+```js
+import { makeRange } from "/js/range.js";
+
+const slider = document.querySelector("#opacity");
+makeRange(slider);
+slider.addEventListener("input", () => console.log(slider.value));
 ```
 
 ## Search field

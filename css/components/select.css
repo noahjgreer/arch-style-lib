@@ -4,8 +4,8 @@
  * native <select> list. Pair with js/select.js, which builds this next to a
  * (then hidden) native <select> and keeps the two in sync:
  *
- * <select hidden>…</select>
- * <button class="arch-select" type="button" aria-haspopup="listbox">
+ * <select class="arch-select-source">…</select>
+ * <button class="arch-select" type="button" role="combobox" aria-haspopup="listbox">
  *   <span class="arch-select__value">Groceries</span>
  *   <span class="arch-icon arch-select__chevron" data-icon="chevron-down"></span>
  * </button>
@@ -55,6 +55,43 @@
         opacity: 0.4;
         cursor: default;
     }
+}
+
+/* The native <select> left in place as the source of truth (js/select.js).
+   A class rather than `hidden`, which stays the page's to toggle. */
+.arch-select-source {
+    display: none !important;
+}
+
+/* Built from a field (`<select class="arch-input">`), the trigger keeps the
+   field's fill, height and inset rather than the bare ghost look above, so it
+   sits in a form like the text fields beside it. The chevron's side is a
+   little tighter than the text's, as a native select's is. `:where()` keeps
+   these at a plain class's weight, winning by order alone, so a theme
+   restyling .arch-select still wins with a plain class of its own. */
+.arch-select:where(.arch-input) {
+    background-color: var(--arch-control-fill);
+    padding-block: 0;
+    padding-inline: 1.1rem 0.75rem;
+    font-size: var(--arch-font-size-lg);
+
+    & .arch-select__chevron {
+        --arch-icon-size: calc(var(--arch-control-height) * 0.45);
+    }
+}
+
+.arch-select:where(.arch-input--sm) {
+    padding-inline: 0.9rem 0.6rem;
+    font-size: var(--arch-font-size-md);
+
+    & .arch-select__chevron {
+        --arch-icon-size: calc(var(--arch-control-height-sm) * 0.45);
+    }
+}
+
+.arch-select:where(.arch-input):focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1.5px var(--arch-accent);
 }
 
 .arch-select__value {

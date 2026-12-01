@@ -1,0 +1,167 @@
+/*
+ * arch-style-lib :: range
+ * A slider in the library's look: a thin rounded track filled in the accent
+ * up to the value, and a raised white knob. It restyles a native
+ * <input type="range"> rather than replacing it, so dragging, clicking the
+ * track, the arrow/Page/Home/End keys, touch and screen readers all keep
+ * the browser's own behaviour.
+ *
+ * <input class="arch-range" type="range" min="0" max="100" value="40" />
+ *
+ * Firefox draws the fill itself (::-moz-range-progress). Chromium and WebKit
+ * can't, so they paint it from --arch-range-fill (0%–100%), which
+ * js/range.js keeps current; without it the track shows unfilled.
+ *
+ * The element is a full row tall, so the whole strip around the thin track
+ * is grabbable, not just the few pixels of the track itself.
+ */
+
+.arch-range {
+    --arch-range-thumb: calc(var(--arch-control-height-sm) * 0.55);
+    --arch-range-track: calc(var(--arch-control-height-sm) * 0.15);
+    --arch-range-track-fill: var(--arch-control-fill);
+    --arch-range-thumb-shadow: 0 0 0 0.5px rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 22%);
+
+    appearance: none;
+    display: block;
+    width: 100%;
+    block-size: calc(var(--arch-control-height-sm) * 0.75);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+
+    &:focus-visible {
+        outline: none;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    /* ── Chromium / WebKit ─────────────────────────────────────────────── */
+    &::-webkit-slider-runnable-track {
+        block-size: var(--arch-range-track);
+        border-radius: var(--arch-radius-round);
+        background: linear-gradient(
+            to right,
+            var(--arch-accent) var(--arch-range-fill, 0%),
+            var(--arch-range-track-fill) var(--arch-range-fill, 0%)
+        );
+    }
+
+    &:dir(rtl)::-webkit-slider-runnable-track {
+        background: linear-gradient(
+            to left,
+            var(--arch-accent) var(--arch-range-fill, 0%),
+            var(--arch-range-track-fill) var(--arch-range-fill, 0%)
+        );
+    }
+
+    &::-webkit-slider-thumb {
+        appearance: none;
+        inline-size: var(--arch-range-thumb);
+        block-size: var(--arch-range-thumb);
+        /* Centred on the track, which the thumb is taller than. */
+        margin-top: calc((var(--arch-range-track) - var(--arch-range-thumb)) / 2);
+        border: none;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: var(--arch-range-thumb-shadow);
+        transition:
+            transform var(--arch-duration-fast) var(--arch-ease),
+            box-shadow var(--arch-duration-fast) ease;
+    }
+
+    &:hover:not(:disabled)::-webkit-slider-thumb {
+        transform: scale(1.12);
+    }
+
+    &:active:not(:disabled)::-webkit-slider-thumb {
+        transform: scale(1.2);
+    }
+
+    &:focus-visible::-webkit-slider-thumb {
+        box-shadow:
+            var(--arch-range-thumb-shadow),
+            0 0 0 3px color-mix(in srgb, var(--arch-accent) 45%, transparent);
+    }
+
+    /* ── Firefox ───────────────────────────────────────────────────────── */
+    &::-moz-range-track {
+        block-size: var(--arch-range-track);
+        border-radius: var(--arch-radius-round);
+        background: var(--arch-range-track-fill);
+    }
+
+    &::-moz-range-progress {
+        block-size: var(--arch-range-track);
+        border-radius: var(--arch-radius-round);
+        background: var(--arch-accent);
+    }
+
+    &::-moz-range-thumb {
+        inline-size: var(--arch-range-thumb);
+        block-size: var(--arch-range-thumb);
+        border: none;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: var(--arch-range-thumb-shadow);
+        transition:
+            transform var(--arch-duration-fast) var(--arch-ease),
+            box-shadow var(--arch-duration-fast) ease;
+    }
+
+    &:hover:not(:disabled)::-moz-range-thumb {
+        transform: scale(1.12);
+    }
+
+    &:active:not(:disabled)::-moz-range-thumb {
+        transform: scale(1.2);
+    }
+
+    &:focus-visible::-moz-range-thumb {
+        box-shadow:
+            var(--arch-range-thumb-shadow),
+            0 0 0 3px color-mix(in srgb, var(--arch-accent) 45%, transparent);
+    }
+}
+
+/* One rule per engine: a selector list naming another engine's
+   pseudo-element is invalid as a whole and dropped. */
+@media (prefers-reduced-motion: reduce) {
+    .arch-range::-webkit-slider-thumb {
+        transition: none;
+    }
+
+    .arch-range::-moz-range-thumb {
+        transition: none;
+    }
+}
+
+/* Forced colours drop the knob's shadow and repaint its fill, so the parts
+   take system colours: the fill in Highlight, the rest of the track in
+   GrayText, the knob in ButtonText. */
+@media (forced-colors: active) {
+    .arch-range::-webkit-slider-runnable-track {
+        background: linear-gradient(to right, Highlight var(--arch-range-fill, 0%), GrayText var(--arch-range-fill, 0%));
+    }
+
+    .arch-range::-webkit-slider-thumb {
+        background: ButtonText;
+    }
+
+    .arch-range::-moz-range-track {
+        background: GrayText;
+    }
+
+    .arch-range::-moz-range-progress {
+        background: Highlight;
+    }
+
+    .arch-range::-moz-range-thumb {
+        background: ButtonText;
+    }
+}

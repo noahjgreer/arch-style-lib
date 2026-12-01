@@ -243,7 +243,7 @@ captioned sections, and the selected row carries a check in the leading slot.
 At rest it has no fill; on hover it takes `--arch-control-fill-hover`.
 
 ```html
-<button class="arch-select arch-glass" type="button" aria-haspopup="listbox" aria-expanded="false">
+<button class="arch-select arch-glass" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false">
     <span class="arch-select__value">Chores</span>
     <span class="arch-icon arch-select__chevron" data-icon="chevron-down"></span>
 </button>
@@ -261,8 +261,30 @@ At rest it has no fill; on hover it takes `--arch-control-fill-hover`.
 ```
 
 The trigger copies the source `<select>`'s classes, so give the select
-`arch-glass` (or any class) to style the trigger. Long lists scroll inside
+`arch-glass` (or any class) to style the trigger. A select carrying
+`.arch-input` (and `--sm`) keeps the text field's fill, height and inset, so
+it sits in a form like the fields beside it. Long lists scroll inside
 `.arch-menu`, not the panel, because `.arch-glass` clips its own overflow.
+The hidden source select carries `.arch-select-source`.
+
+## Range — `.arch-range`
+
+A slider: a thin rounded track filled in `--arch-accent` up to the value, and
+a raised white knob that grows under the pointer. It restyles a native
+`<input type="range">` rather than replacing it, so dragging, clicking the
+track, the arrow/Page/Home/End keys, touch and screen readers all keep the
+browser's behaviour.
+
+```html
+<input class="arch-range" type="range" min="0" max="100" value="40" />
+```
+
+Firefox fills the track itself. Chromium and WebKit paint the fill from
+`--arch-range-fill` (`0%`–`100%`), which [`js/range.js`](./behaviors.md#range)
+keeps current. Without it the track shows unfilled. The element is
+`--arch-control-height-sm × 0.75` tall, so the strip around the track can be
+grabbed too. Tunable per instance: `--arch-range-thumb`, `--arch-range-track`,
+`--arch-range-track-fill`.
 
 ## Modal — `.arch-modal`
 
